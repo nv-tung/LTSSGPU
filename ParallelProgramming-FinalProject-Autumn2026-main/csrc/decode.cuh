@@ -20,7 +20,7 @@ static constexpr int kGrp = 2;    // tiles per batched group (keeps K/V register
 // Number of KV splits. Keep it a pure function of (B, Hkv, L) so config() and the launch agree.
 static inline int decode_num_splits_impl(int64_t B, int64_t Hkv, int64_t L) {
     const int64_t Lp = (L + 63) / 64 * 64;
-    int64_t want = (2048 + B * Hkv - 1) / (B * Hkv);  // aim for ~2048 wavefronts
+    int64_t want = ((Hkv >= 8 ? 4096 : 1536) + B * Hkv - 1) / (B * Hkv);  // aim for ~2048 wavefronts
     int64_t cap = Lp / 512;                            // >= 512 tokens per split
     if (cap > 512) cap = 512;                          // reduce kernel LDS limit (kMaxSplits)
     if (cap < 1) cap = 1;
